@@ -4,7 +4,7 @@ import { z } from 'zod';
 // authenticate them or grant permission to fetch assets or dispatch paid work.
 const id = z.string().min(1).max(160);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-const frame = z.number().int().min(0).max(2700);
+const frame = z.number().int('Expected integer').min(0).max(2700);
 const sample = z.number().int().min(0).max(17_280_000);
 const media = {
   id, url: z.string().url().max(4096).refine(value => /^https?:\/\//.test(value), 'HTTP media URL required'),
@@ -18,7 +18,7 @@ const asset = z.discriminatedUnion('kind', [
 const span = { startFrame: frame, endFrame: frame.positive() };
 
 export const frameTimelineSchema = z.object({
-  schemaVersion: z.literal('FrameTimeline.v1'),
+  schemaVersion: z.literal('FrameTimeline.v1', 'Invalid literal value, expected "FrameTimeline.v1"'),
   scope: z.object({ workspaceId: id, runId: id, revision: z.number().int().positive(), approvalDigest: digest }).strict(),
   // Expand supported rates only together with the renderer and sample fixtures.
   fps: z.object({ numerator: z.literal(30), denominator: z.literal(1) }).strict(),
