@@ -292,7 +292,7 @@ const MetadataSchema = z.object({
 const ReelDocVersionSchema = z.literal('1.0');
 
 export const ReelDocSchema = z.object({
-  id: z.string().uuid().describe('Unique document ID'),
+  id: z.guid('Invalid uuid').describe('Unique document ID'),
   version: ReelDocVersionSchema,
   schemaHash: z.string().min(1).describe('SHA256 of the schema at creation time'),
   created: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}T/)).describe('ISO datetime string'),
@@ -308,7 +308,7 @@ export const ReelDocSchema = z.object({
    */
   zIndexLayers: z.array(ZIndexLayerSchema).optional(),
   brandKit: BrandKitSchema.optional().describe('Inline brand kit'),
-  brandKitId: z.string().uuid().optional().describe('Reference to stored brand kit'),
+  brandKitId: z.guid('Invalid uuid').optional().describe('Reference to stored brand kit'),
   /**
    * @deprecated LP10-4 (Editor·D) — zombie field (animationLibrary). Consumers: 0.
    * Motion lives on elements[].animation / clip.keyframes + AnimationRegistry presets.
@@ -357,7 +357,7 @@ export function validateReelDoc(
   if (result.success) {
     return { ok: true, doc: result.data };
   }
-  const errors = result.error.errors.map(
+  const errors = result.error.issues.map(
     (e) => `${e.path.join('.') || 'root'}: ${e.message}`,
   );
   return { ok: false, errors };
